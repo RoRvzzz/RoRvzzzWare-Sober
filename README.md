@@ -1,7 +1,5 @@
 # RoRvzzzWare-Sober
 
-note: Int gui (only interface) has some issues with mouse not rendering  over and typing in the codebox will be fixed soon
-
 > [!IMPORTANT]
 > **Frozen / Unmaintained Release:** This repository is a one-time open-source snapshot targeting **Roblox Android `2.748.0.1527` (x86_64, `libroblox.so` build-id `00ce2627`)** running under **Sober** (`org.vinegarhq.Sober`). **It will not be updated past this version.**
 

@@ -123,7 +123,7 @@ void print_mapping(const char* tag, uintptr_t a)
         unsigned long lo = 0, hi = 0, off = 0;
         if (std::sscanf(line, "%lx-%lx %*s %lx", &lo, &hi, &off) == 3 && a >= lo && a < hi)
         {
-            std::fprintf(stderr, "[RoRvzzzWare][fault] %s %#lx = map %#lx+%#lx (file off %#lx): %s", tag, (unsigned long)a, lo,
+            std::fprintf(stderr, "[RoRvzzz-Ware][fault] %s %#lx = map %#lx+%#lx (file off %#lx): %s", tag, (unsigned long)a, lo,
                          (unsigned long)(a - lo), off, line);
             break;
         }
@@ -136,7 +136,7 @@ void report_unhandled(int sig, void* uctx)
     if (!uctx || (sig != SIGILL && sig != SIGSEGV && sig != SIGBUS))
         return;
     record_fault(uctx);
-    std::fprintf(stderr, "[RoRvzzzWare][fault] unhandled signal %d tid %d\n", sig, static_cast<int>(gettid()));
+    std::fprintf(stderr, "[RoRvzzz-Ware][fault] unhandled signal %d tid %d\n", sig, static_cast<int>(gettid()));
     print_mapping("pc", t_last_fault.pc);
     
     
@@ -174,10 +174,10 @@ void report_unhandled(int sig, void* uctx)
             *const_cast<char*>(nl) = 0;
         const char* name = std::strrchr(line, ' ');
         if (dladdr(reinterpret_cast<void*>(w), &di) && di.dli_fname && std::strstr(di.dli_fname, "libroblox_module"))
-            std::fprintf(stderr, "[RoRvzzzWare][fault]   sp+%#x module+%#lx %s\n", i * 8,
+            std::fprintf(stderr, "[RoRvzzz-Ware][fault]   sp+%#x module+%#lx %s\n", i * 8,
                          static_cast<unsigned long>(w - reinterpret_cast<uintptr_t>(di.dli_fbase)), di.dli_sname ? di.dli_sname : "?");
         else
-            std::fprintf(stderr, "[RoRvzzzWare][fault]   sp+%#x %#lx = map+%#lx (off %#lx)%s\n", i * 8, static_cast<unsigned long>(w),
+            std::fprintf(stderr, "[RoRvzzz-Ware][fault]   sp+%#x %#lx = map+%#lx (off %#lx)%s\n", i * 8, static_cast<unsigned long>(w),
                          static_cast<unsigned long>(w - lo), off, name ? name : "");
         ++shown;
     }
@@ -189,7 +189,7 @@ void report_trap(void* uctx)
         return;
     const ucontext_t* uc = static_cast<const ucontext_t*>(uctx);
     const uintptr_t* sp = reinterpret_cast<const uintptr_t*>(uc->uc_mcontext.gregs[REG_RSP]);
-    std::fprintf(stderr, "[RoRvzzzWare][trap] SIGTRAP pc=%#lx; module frames on stack:\n",
+    std::fprintf(stderr, "[RoRvzzz-Ware][trap] SIGTRAP pc=%#lx; module frames on stack:\n",
                  static_cast<unsigned long>(uc->uc_mcontext.gregs[REG_RIP]));
     int shown = 0;
     for (int i = 0; i < 262144 && shown < 40; ++i)
@@ -204,7 +204,7 @@ void report_trap(void* uctx)
         Dl_info di{};
         if (dladdr(reinterpret_cast<void*>(w), &di) && di.dli_fname && std::strstr(di.dli_fname, "libroblox_module"))
         {
-            std::fprintf(stderr, "[RoRvzzzWare][trap]   sp+%#x module+%#lx %s\n", i * 8,
+            std::fprintf(stderr, "[RoRvzzz-Ware][trap]   sp+%#x module+%#lx %s\n", i * 8,
                          static_cast<unsigned long>(w - reinterpret_cast<uintptr_t>(di.dli_fbase)),
                          di.dli_sname ? di.dli_sname : "?");
             ++shown;

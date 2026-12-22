@@ -9,9 +9,9 @@
 namespace ModuleInfo
 {
 
-inline const char* ExecutorName = XORSTR_STATIC("RoRvzzzWare");
-inline constexpr const wchar_t* ExecutorNameW = L"RoRvzzzWare";
-inline const char* BrandTitle = XORSTR_STATIC("RORVZZZWARE");
+inline const char* ExecutorName = XORSTR_STATIC("RoRvzzz-Ware");
+inline constexpr const wchar_t* ExecutorNameW = L"RoRvzzz-Ware";
+inline const char* BrandTitle = XORSTR_STATIC("RORVZZZ-WARE");
 inline constexpr const char* Version = ORION_VERSION;
 inline constexpr const char* VersionLabel = ORION_VERSION;
 

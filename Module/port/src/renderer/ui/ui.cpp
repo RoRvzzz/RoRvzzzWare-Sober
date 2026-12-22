@@ -942,7 +942,7 @@ void module::core::graphics::ui::c_ui::close_tab(int index)
 void module::core::graphics::ui::c_ui::initialize()
 {
     if (!load_editor_tabs_from_disk())
-        add_tab("Untitled tab", "print(\"RoRvzzzWare ready\")");
+        add_tab("Untitled tab", "print(\"RoRvzzz-Ware ready\")");
 }
 
 static void execute_script(const std::string& src)
@@ -2167,31 +2167,31 @@ void module::core::graphics::ui::c_ui::draw_lua_ui()
 namespace
 {
 
-constexpr ImU32 kBgBlack = IM_COL32(9, 9, 10, 255);
-constexpr ImU32 kBgSurface = IM_COL32(15, 15, 17, 255);
-constexpr ImU32 kBgActive = IM_COL32(28, 28, 32, 255);
-constexpr ImU32 kBgHover = IM_COL32(24, 24, 27, 255);
-constexpr ImU32 kBgPrimary = IM_COL32(230, 231, 235, 255);
-constexpr ImU32 kBgPrimaryHover = IM_COL32(246, 247, 248, 255);
-constexpr ImU32 kBorder = IM_COL32(33, 33, 37, 255);
-constexpr ImU32 kBorderStrong = IM_COL32(56, 56, 62, 255);
-constexpr ImU32 kTextPrimary = IM_COL32(240, 241, 244, 255);
-constexpr ImU32 kTextSecondary = IM_COL32(158, 162, 172, 255);
-constexpr ImU32 kTextMuted = IM_COL32(98, 102, 112, 255);
-constexpr ImU32 kBlue = IM_COL32(224, 226, 232, 255);
-constexpr ImU32 kGreen = IM_COL32(86, 196, 124, 255);
+constexpr ImU32 kBgBlack = IM_COL32(10, 14, 11, 255);
+constexpr ImU32 kBgSurface = IM_COL32(16, 21, 17, 255);
+constexpr ImU32 kBgActive = IM_COL32(31, 44, 33, 255);
+constexpr ImU32 kBgHover = IM_COL32(25, 35, 27, 255);
+constexpr ImU32 kBgPrimary = IM_COL32(132, 196, 98, 255);
+constexpr ImU32 kBgPrimaryHover = IM_COL32(154, 216, 120, 255);
+constexpr ImU32 kBorder = IM_COL32(42, 56, 40, 255);
+constexpr ImU32 kBorderStrong = IM_COL32(72, 96, 66, 255);
+constexpr ImU32 kTextPrimary = IM_COL32(240, 244, 240, 255);
+constexpr ImU32 kTextSecondary = IM_COL32(162, 174, 160, 255);
+constexpr ImU32 kTextMuted = IM_COL32(102, 116, 100, 255);
+constexpr ImU32 kBlue = IM_COL32(132, 196, 98, 255);
+constexpr ImU32 kGreen = IM_COL32(114, 212, 130, 255);
 constexpr ImU32 kRed = IM_COL32(236, 112, 104, 255);
 
-constexpr ImU32 kShellTop = IM_COL32(22, 22, 25, 255);
-constexpr ImU32 kShellBottom = IM_COL32(12, 12, 14, 255);
-constexpr ImU32 kPaneBg = IM_COL32(15, 15, 17, 255);
-constexpr ImU32 kSidebarBg = IM_COL32(12, 12, 14, 255);
-constexpr ImU32 kCardBg = IM_COL32(19, 19, 22, 255);
-constexpr ImU32 kEditorBg = IM_COL32(9, 9, 10, 255);
-constexpr ImU32 kInputBg = IM_COL32(18, 18, 21, 255);
-constexpr ImU32 kToggleOff = IM_COL32(48, 49, 55, 255);
-constexpr ImU32 kToggleKnobOff = IM_COL32(150, 154, 164, 255);
-constexpr ImU32 kToggleKnobOn = IM_COL32(16, 16, 18, 255);
+constexpr ImU32 kShellTop = IM_COL32(22, 29, 21, 255);
+constexpr ImU32 kShellBottom = IM_COL32(12, 16, 12, 255);
+constexpr ImU32 kPaneBg = IM_COL32(16, 21, 17, 255);
+constexpr ImU32 kSidebarBg = IM_COL32(13, 17, 13, 255);
+constexpr ImU32 kCardBg = IM_COL32(21, 28, 22, 255);
+constexpr ImU32 kEditorBg = IM_COL32(10, 13, 11, 255);
+constexpr ImU32 kInputBg = IM_COL32(19, 25, 20, 255);
+constexpr ImU32 kToggleOff = IM_COL32(46, 58, 46, 255);
+constexpr ImU32 kToggleKnobOff = IM_COL32(150, 164, 150, 255);
+constexpr ImU32 kToggleKnobOn = IM_COL32(12, 18, 13, 255);
 
 inline ImU32 mix_color(ImU32 a, ImU32 b, float t)
 {
@@ -3691,9 +3691,19 @@ void module::core::graphics::ui::c_ui::draw()
         
         {
             ImFont* bold_font = GetIO().Fonts->Fonts.Size > 2 ? GetIO().Fonts->Fonts[2] : GetFont();
+            const float logo_sz = 18.0f * scale;
+            const float logo_x = origin.x + 16.0f * scale;
+            const float logo_y = origin.y + (topbar_h - logo_sz) * 0.5f;
+            
+            dl->AddRectFilled(ImVec2(logo_x, logo_y), ImVec2(logo_x + logo_sz, logo_y + logo_sz), kBgPrimary,
+                              4.5f * scale);
+            const float pad_in = 5.2f * scale;
+            dl->AddRectFilled(ImVec2(logo_x + pad_in, logo_y + pad_in),
+                              ImVec2(logo_x + logo_sz - pad_in, logo_y + logo_sz - pad_in), kShellTop, 1.8f * scale);
+
             const float brand_sz = 17.0f * scale;
             const ImVec2 brand_ts = bold_font->CalcTextSizeA(brand_sz, FLT_MAX, 0.0f, ModuleInfo::BrandTitle);
-            const float brand_x = origin.x + 18.0f * scale;
+            const float brand_x = logo_x + logo_sz + 9.0f * scale;
             dl->AddText(bold_font, brand_sz, ImVec2(brand_x, origin.y + (topbar_h - brand_ts.y) * 0.5f), kTextPrimary,
                         ModuleInfo::BrandTitle);
 
@@ -4391,7 +4401,7 @@ void module::core::graphics::ui::c_ui::draw()
                                 const bool listening = c_graphics::capturing_toggle_key.load(std::memory_order_acquire);
                                 row_text("Toggle keybind",
                                          listening ? "Press any key to bind (Esc to cancel)"
-                                                   : "Primary key to show/hide RoRvzzzWare overlay",
+                                                   : "Primary key to show/hide RoRvzzz-Ware overlay",
                                          ry);
                                 const std::string btn_label = listening ? "Press key..." : toggle_key_name;
                                 const float kb_w = 96.0f * scale;
@@ -4922,7 +4932,7 @@ void module::core::graphics::ui::c_ui::draw()
                                               &si_cfg.instanceTimeoutMs, 100, 10000, "%d ms", ry, false);
                                 ry += row_h;
                                 if (toggle_row("##si_progress_window", "Progress window",
-                                               "Show the floating RORVZZZWARE SAVE INSTANCE window with cancel button",
+                                               "Show the floating RORVZZZ-WARE SAVE INSTANCE window with cancel button",
                                                &si_cfg.showProgressWindow, ry, true))
                                     si_flush_save();
                                 y = top + card_h;

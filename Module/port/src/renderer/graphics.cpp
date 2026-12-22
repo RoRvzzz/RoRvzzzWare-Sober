@@ -7,6 +7,7 @@
 #include "core/features/feature_gates.hpp"
 #include "renderer/ui/ui.hpp"
 
+#include "port/clipboard.hpp"
 #include "port/keymap.hpp"
 #include "port/vk_overlay.hpp"
 #include "port/wl_input.hpp"
@@ -193,6 +194,17 @@ void feed_input(ImGuiIO& io)
             break;
         case wl::UiEvent::Focus:
             io.AddFocusEvent(ev.down);
+            if (!ev.down)
+            {
+                ctrl[0] = ctrl[1] = false;
+                shift[0] = shift[1] = false;
+                alt[0] = alt[1] = false;
+                super[0] = super[1] = false;
+                io.AddKeyEvent(ImGuiKey_ModCtrl, false);
+                io.AddKeyEvent(ImGuiKey_ModShift, false);
+                io.AddKeyEvent(ImGuiKey_ModAlt, false);
+                io.AddKeyEvent(ImGuiKey_ModSuper, false);
+            }
             break;
         case wl::UiEvent::Text:
             io.AddInputCharactersUTF8(ev.text);
@@ -293,7 +305,7 @@ bool overlay_frame(const vo::FrameInfo& info)
     }
     
     
-    io.MouseDrawCursor = c_graphics::show_ui && wl::status().pointerLocked;
+    io.MouseDrawCursor = c_graphics::show_ui;
 
     ImGui::RenderNotifications();
     ImGui::Render();
@@ -423,6 +435,16 @@ bool module::core::graphics::c_graphics::initialize_imgui(uint32_t width, uint32
     io.IniFilename = nullptr;
     io.LogFilename = nullptr;
     io.BackendPlatformName = "orion_wayland";
+    io.GetClipboardTextFn = [](void*) -> const char*
+    {
+        static std::string clip;
+        clip = ::sober::port::clipboard_get();
+        return clip.c_str();
+    };
+    io.SetClipboardTextFn = [](void*, const char* text)
+    {
+        ::sober::port::clipboard_set(text ? text : "");
+    };
     io.DisplaySize = ImVec2(static_cast<float>(width), static_cast<float>(height));
 
     
@@ -558,9 +580,9 @@ bool module::core::graphics::c_graphics::initialize_imgui(uint32_t width, uint32
     colors[ImGuiCol_ScrollbarGrab] = ImVec4(0.176f, 0.176f, 0.200f, 1.00f);
     colors[ImGuiCol_ScrollbarGrabHovered] = ImVec4(0.26f, 0.26f, 0.30f, 1.00f);
     colors[ImGuiCol_ScrollbarGrabActive] = ImVec4(0.35f, 0.35f, 0.40f, 1.00f);
-    colors[ImGuiCol_CheckMark] = ImVec4(0.345f, 0.651f, 1.000f, 1.00f); 
-    colors[ImGuiCol_SliderGrab] = ImVec4(0.345f, 0.651f, 1.000f, 1.00f);
-    colors[ImGuiCol_SliderGrabActive] = ImVec4(0.50f, 0.74f, 1.00f, 1.00f);
+    colors[ImGuiCol_CheckMark] = ImVec4(0.518f, 0.769f, 0.384f, 1.00f); 
+    colors[ImGuiCol_SliderGrab] = ImVec4(0.518f, 0.769f, 0.384f, 1.00f);
+    colors[ImGuiCol_SliderGrabActive] = ImVec4(0.604f, 0.847f, 0.471f, 1.00f);
     colors[ImGuiCol_Button] = ImVec4(0.031f, 0.031f, 0.039f, 1.00f);
     colors[ImGuiCol_ButtonHovered] = ImVec4(0.078f, 0.078f, 0.090f, 1.00f);
     colors[ImGuiCol_ButtonActive] = ImVec4(0.106f, 0.106f, 0.122f, 1.00f);

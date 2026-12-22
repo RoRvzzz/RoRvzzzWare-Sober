@@ -1818,13 +1818,13 @@ pcall(function()
     pcall(function()
         local logService = game:GetService("LogService")
         if logService and typeof(logService.Info) == "function" then
-            logService:Info("RoRvzzzWare Ready")
+            logService:Info("RoRvzzz-Ware Ready")
             logged = true
         end
     end)
     if not logged then
         local out = (typeof(print) == "function") and print or warn
-        pcall(out, "RoRvzzzWare Ready")
+        pcall(out, "RoRvzzz-Ware Ready")
     end
 end)
 )LUA";

@@ -1163,7 +1163,7 @@ int decompile(lua_State* L)
                 if (status == 200)
                 {
                     char header[96];
-                    std::snprintf(header, sizeof(header), "-- Decompiled by RoRvzzzWare in %.1fs\n\n", elapsed);
+                    std::snprintf(header, sizeof(header), "-- Decompiled by RoRvzzz-Ware in %.1fs\n\n", elapsed);
                     output = std::string(header) + source;
                 }
                 else
@@ -1187,7 +1187,7 @@ int decompile(lua_State* L)
     if (status == 200)
     {
         char header[96];
-        std::snprintf(header, sizeof(header), "-- Decompiled by RoRvzzzWare in %.1fs\n\n", elapsed);
+        std::snprintf(header, sizeof(header), "-- Decompiled by RoRvzzz-Ware in %.1fs\n\n", elapsed);
         std::string result = std::string(header) + source;
         lua_pushlstring(L, result.c_str(), result.size());
         return 1;

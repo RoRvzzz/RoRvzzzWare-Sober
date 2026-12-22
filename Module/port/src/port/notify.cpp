@@ -65,7 +65,7 @@ bool notify_sync(const std::string& title, const std::string& body, std::string*
         const char* idp = id;
         DBusMessageIter it, dict;
         dbus_message_iter_init_append(m, &it);
-        const std::string t = Utf8Clip(title.empty() ? std::string("RoRvzzzWare") : title, 200);
+        const std::string t = Utf8Clip(title.empty() ? std::string("RoRvzzz-Ware") : title, 200);
         const std::string b = Utf8Clip(body, 2000);
         const bool built = dbus_message_iter_append_basic(&it, DBUS_TYPE_STRING, &idp) &&
                            dbus_message_iter_open_container(&it, DBUS_TYPE_ARRAY, "{sv}", &dict) &&
