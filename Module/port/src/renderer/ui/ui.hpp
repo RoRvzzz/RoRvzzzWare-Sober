@@ -248,6 +248,9 @@ extern std::deque<ui_instruction_t> ui_queue;
 
 extern std::mutex ui_queue_mutex;
 
+
+
+
 void snapshot_lua_frame_state();
 void snapshot_lua_window_state();
 bool lua_key_down(int key);
@@ -261,6 +264,7 @@ uint32_t lua_get_id(const char* name);
 bool lua_style_color(int index, float& r, float& g, float& b, float& a);
 bool lua_text_size(const char* text, float& x, float& y);
 
+
 bool lua_drag_source_open(const char* window);
 bool lua_drag_target_open(const char* window);
 bool lua_accept_payload(const char* type, char* out, size_t outSize);
@@ -268,6 +272,7 @@ bool lua_item_hovered(const char* window, int ordinal);
 int lua_table_column_count(const char* window);
 int lua_table_column_index(const char* window);
 int lua_table_row_index(const char* window);
+
 
 int lua_table_column_name(const char* window, int column, char* out, size_t outSize);
 
@@ -287,6 +292,7 @@ void lua_window_metrics(float& contentMaxX, float& contentMaxY, float& cursorSta
 float lua_font_size();
 float lua_text_line_height();
 
+
 using TextureResolverFn = void* (*)(lua_State*, int);
 extern TextureResolverFn resolve_texture_ref;
 void lua_window_pos(float& x, float& y);
@@ -302,6 +308,8 @@ struct editor_tab_t
     TextEditor editor;
     editor_tab_t(const std::string& n = ("tab")) : name(n) {}
 };
+
+
 
 void ensure_builtin_scripts();
 
@@ -345,6 +353,11 @@ class c_ui
     
     
     static inline void* icon_atlas = nullptr;
+
+    
+    
+    static inline ImFont* font_medium = nullptr;
+    static inline ImFont* font_brand = nullptr;
 };
 
 inline std::unique_ptr<c_ui> ui = std::make_unique<c_ui>();

@@ -31,9 +31,11 @@ DWORD to_protect(const char* p)
     return w ? (priv ? PAGE_WRITECOPY : PAGE_READWRITE) : PAGE_READONLY;
 }
 
+
 void refresh_locked()
 {
     std::vector<char> buf;
+    buf.reserve(3 * 1024 * 1024);
     const int fd = open("/proc/self/maps", O_RDONLY | O_CLOEXEC);
     if (fd < 0)
         return;
@@ -48,19 +50,53 @@ void refresh_locked()
     close(fd);
     buf.push_back('\0');
     std::vector<Region> out;
-    out.reserve(16384);
+    out.reserve(65536);
+
+    auto parse_hex = [](const char*& cur, unsigned long& val) -> bool {
+        unsigned long v = 0;
+        const char* start = cur;
+        while (*cur)
+        {
+            const unsigned char c = static_cast<unsigned char>(*cur);
+            if (c >= '0' && c <= '9')
+                v = (v << 4) | (c - '0');
+            else if (c >= 'a' && c <= 'f')
+                v = (v << 4) | (c - 'a' + 10);
+            else if (c >= 'A' && c <= 'F')
+                v = (v << 4) | (c - 'A' + 10);
+            else
+                break;
+            ++cur;
+        }
+        val = v;
+        return cur != start;
+    };
+
     const char* p = buf.data();
     while (*p)
     {
+        const char* nl = std::strchr(p, '\n');
+        const char* cur = p;
         unsigned long s = 0, e = 0;
-        char perms[5] = {};
-        int name_off = 0;
-        if (std::sscanf(p, "%lx-%lx %4s %*s %*s %*s %n", &s, &e, perms, &name_off) >= 3)
+        if (parse_hex(cur, s) && *cur == '-' && parse_hex(++cur, e) && *cur == ' ')
         {
-            const bool image = name_off > 0 && p[name_off] == '/';
+            ++cur;
+            char perms[5] = {};
+            for (int i = 0; i < 4 && *cur && *cur != ' ' && *cur != '\n'; ++i, ++cur)
+                perms[i] = *cur;
+            
+            for (int field = 0; field < 3; ++field)
+            {
+                while (*cur == ' ')
+                    ++cur;
+                while (*cur && *cur != ' ' && *cur != '\n')
+                    ++cur;
+            }
+            while (*cur == ' ')
+                ++cur;
+            const bool image = (*cur == '/');
             out.push_back({s, e, to_protect(perms), image ? DWORD(MEM_IMAGE) : DWORD(MEM_PRIVATE)});
         }
-        const char* nl = std::strchr(p, '\n');
         if (!nl)
             break;
         p = nl + 1;
@@ -89,22 +125,28 @@ SIZE_T VirtualQuery(LPCVOID address, PMEMORY_BASIC_INFORMATION info, SIZE_T leng
         return 0;
     const uintptr_t a = reinterpret_cast<uintptr_t>(address);
     std::lock_guard<std::mutex> lk(g_mu);
-    const bool fresh = GetTickCount64() - g_stamp < 250;
-    const Region* r = fresh ? find_locked(a) : nullptr;
-    if (!r)
-    {
-        
-        
-        
+    const bool fresh = (GetTickCount64() - g_stamp) < 1000;
+    const Region* r = find_locked(a);
+    auto probe_readable = [address]() -> bool {
         unsigned char probe = 0;
         iovec local{&probe, 1};
         iovec remote{const_cast<void*>(address), 1};
-        const bool readable = ::syscall(SYS_process_vm_readv, ::getpid(), &local, 1UL, &remote, 1UL, 0UL) == 1;
-        if (!fresh || readable)
+        return ::syscall(SYS_process_vm_readv, ::getpid(), &local, 1UL, &remote, 1UL, 0UL) == 1;
+    };
+    if (!r)
+    {
+        
+        if (g_regions.empty() || probe_readable())
         {
             refresh_locked();
             r = find_locked(a);
         }
+    }
+    else if (!fresh && r->protect != PAGE_NOACCESS && !probe_readable())
+    {
+        
+        refresh_locked();
+        r = find_locked(a);
     }
     if (!r)
     {

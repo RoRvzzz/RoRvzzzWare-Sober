@@ -22,9 +22,11 @@
 
 #include <unistd.h>
 
+#include <algorithm>
 #include <chrono>
 #include <cfloat>
 #include <climits>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <shared_mutex>
@@ -52,6 +54,9 @@ std::filesystem::path get_toggle_key_path()
         return Shared::workspace_folder.parent_path() / "toggle_key.txt";
     return {};
 }
+
+
+
 
 void* upload_drawing_image(const void* data, size_t size, int* out_w, int* out_h)
 {
@@ -83,6 +88,9 @@ void release_drawing_image(void* resource)
 {
     vo::release_texture(resource);
 }
+
+
+
 
 ImGuiKey vk_to_imgui_key(uint32_t vk)
 {
@@ -145,7 +153,8 @@ ImGuiKey vk_to_imgui_key(uint32_t vk)
     }
 }
 
-bool key_filter(uint32_t vk, uint32_t  , bool down)
+
+bool key_filter(uint32_t vk, uint32_t , bool down)
 {
     if (!down || vk == 0)
         return false;
@@ -236,6 +245,9 @@ void feed_input(ImGuiIO& io)
     }
 }
 
+
+
+
 const char* first_existing(std::initializer_list<const char*> paths)
 {
     for (const char* p : paths)
@@ -243,6 +255,79 @@ const char* first_existing(std::initializer_list<const char*> paths)
             return p;
     return nullptr;
 }
+
+
+
+
+void embolden_font(ImFontAtlas* atlas, ImFont* font, int dx, int dy)
+{
+    unsigned char* tex = atlas->TexPixelsAlpha8;
+    const int tw = atlas->TexWidth, th = atlas->TexHeight;
+    if (!tex || !font || tw <= 0 || th <= 0)
+        return;
+    std::vector<unsigned char> src;
+    for (ImFontGlyph& g : font->Glyphs)
+    {
+        const int x0 = static_cast<int>(g.U0 * tw + 0.5f), x1 = static_cast<int>(g.U1 * tw + 0.5f);
+        const int y0 = static_cast<int>(g.V0 * th + 0.5f), y1 = static_cast<int>(g.V1 * th + 0.5f);
+        const int w = x1 - x0, h = y1 - y0;
+        if (w <= 0 || h <= 0 || x0 - dx < 0 || y0 - dy < 0 || x1 + dx > tw || y1 + dy > th)
+            continue;
+        const float px = (g.X1 - g.X0) / static_cast<float>(w), py = (g.Y1 - g.Y0) / static_cast<float>(h);
+        src.resize(static_cast<size_t>(w) * h);
+        for (int y = 0; y < h; ++y)
+            memcpy(&src[static_cast<size_t>(y) * w], tex + static_cast<size_t>(y0 + y) * tw + x0, w);
+        for (int y = -dy; y < h + dy; ++y)
+            for (int x = -dx; x < w + dx; ++x)
+            {
+                unsigned char v = 0;
+                for (int sy = (std::max)(0, y - dy); sy <= (std::min)(h - 1, y + dy); ++sy)
+                    for (int sx = (std::max)(0, x - dx); sx <= (std::min)(w - 1, x + dx); ++sx)
+                        v = (std::max)(v, src[static_cast<size_t>(sy) * w + sx]);
+                tex[static_cast<size_t>(y0 + y) * tw + x0 + x] = v;
+            }
+        g.X0 -= px * dx;
+        g.X1 += px * dx;
+        g.Y0 -= py * dy;
+        g.Y1 += py * dy;
+        g.U0 -= static_cast<float>(dx) / tw;
+        g.U1 += static_cast<float>(dx) / tw;
+        g.V0 -= static_cast<float>(dy) / th;
+        g.V1 += static_cast<float>(dy) / th;
+    }
+}
+
+
+
+void refresh_font_weights()
+{
+    using module::core::graphics::ui::c_ui;
+    ImFontAtlas* atlas = ImGui::GetIO().Fonts;
+    ImFont* probe_font = c_ui::font_medium;
+    if (!probe_font)
+        return;
+    const bool rebuilt = !atlas->IsBuilt();
+    if (rebuilt)
+        atlas->Build();
+    static float widened_x0 = FLT_MAX;
+    const ImFontGlyph* probe = probe_font->FindGlyphNoFallback('H');
+    if (!probe || probe->X0 == widened_x0)
+        return;
+    embolden_font(atlas, c_ui::font_medium, 1, 0);
+    embolden_font(atlas, c_ui::font_brand, 2, 1);
+    if (atlas->Fonts.Size > 2 && atlas->Fonts[2] != c_ui::font_medium && atlas->Fonts[2] != c_ui::font_brand)
+        embolden_font(atlas, atlas->Fonts[2], 1, 0);
+    widened_x0 = probe_font->FindGlyphNoFallback('H')->X0;
+    if (atlas->TexPixelsRGBA32)
+    {
+        IM_FREE(atlas->TexPixelsRGBA32);
+        atlas->TexPixelsRGBA32 = nullptr;
+    }
+    vo::invalidate_fonts();
+}
+
+
+
 
 bool overlay_frame(const vo::FrameInfo& info)
 {
@@ -275,6 +360,7 @@ bool overlay_frame(const vo::FrameInfo& info)
         c_graphics::show_ui = g_show_ui_request.load(std::memory_order_acquire);
 
     feed_input(io);
+    refresh_font_weights();
     vo::new_frame();
     ImGui::NewFrame();
     {
@@ -475,8 +561,6 @@ bool module::core::graphics::c_graphics::initialize_imgui(uint32_t width, uint32
                                        "/usr/share/fonts/cantarell/Cantarell-VF.otf",
                                        "/usr/share/fonts/dejavu/DejaVuSans.ttf",
                                        "/run/host/fonts/TTF/DejaVuSans.ttf"});
-    const char* sans_bold = first_existing({"/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
-                                            "/run/host/fonts/TTF/DejaVuSans-Bold.ttf"});
     const char* mono = first_existing({"/usr/share/fonts/Adwaita/AdwaitaMono-Regular.ttf",
                                        "/usr/share/fonts/dejavu/DejaVuSansMono.ttf",
                                        "/run/host/fonts/TTF/DejaVuSansMono.ttf"});
@@ -495,23 +579,29 @@ bool module::core::graphics::c_graphics::initialize_imgui(uint32_t width, uint32
         mono_font = io.Fonts->AddFontFromFileTTF(mono, 14.5f * dpi_scale, &mono_cfg, ui_ranges);
     }
 
-    ImFont* bold_font = nullptr;
-    if (sans_bold)
-    {
-        ImFontConfig bold_cfg;
-        bold_cfg.OversampleH = 3;
-        bold_cfg.OversampleV = 2;
-        bold_cfg.PixelSnapH = true;
-        bold_cfg.RasterizerMultiply = 1.15f;
-        bold_font = io.Fonts->AddFontFromFileTTF(sans_bold, 16.0f * dpi_scale, &bold_cfg, ui_ranges);
-    }
+    
+    ImFontConfig weight_cfg;
+    weight_cfg.OversampleH = 3;
+    weight_cfg.OversampleV = 2;
+    weight_cfg.PixelSnapH = true;
+    ImFont* bold_font = sans ? io.Fonts->AddFontFromFileTTF(sans, 16.0f * dpi_scale, &weight_cfg, io.Fonts->GetGlyphRangesDefault()) : nullptr;
 
     
     ImFont* system_font = sans ? io.Fonts->AddFontFromFileTTF(sans, font_size, &main_cfg, ui_ranges) : nullptr;
 
+    weight_cfg.PixelSnapH = false; 
+    weight_cfg.GlyphExtraSpacing.x = 0.15f;
+    ui::c_ui::font_medium =
+        sans ? io.Fonts->AddFontFromFileTTF(sans, 17.0f * dpi_scale, &weight_cfg, ui_ranges) : nullptr;
+    weight_cfg.GlyphExtraSpacing.x = 0.8f;
+    ui::c_ui::font_brand =
+        sans ? io.Fonts->AddFontFromFileTTF(sans, 22.0f * dpi_scale, &weight_cfg, io.Fonts->GetGlyphRangesDefault())
+             : nullptr;
+
+    io.Fonts->TexGlyphPadding = 4; 
     io.Fonts->Build();
-    LOGF("Graphics", "fonts: ui=%s mono=%s bold=%s", sans ? sans : "(builtin)", mono ? mono : "-",
-         sans_bold ? sans_bold : "-");
+    refresh_font_weights();
+    LOGF("Graphics", "fonts: ui=%s mono=%s", sans ? sans : "(builtin)", mono ? mono : "-");
 
     Drawing::g_dpiScale = 1.0f;
     Drawing::g_UploadImageFn = &upload_drawing_image;
@@ -527,7 +617,6 @@ bool module::core::graphics::c_graphics::initialize_imgui(uint32_t width, uint32
 
     
     
-    
     style.WindowPadding = ImVec2(16.0f, 12.0f);
     style.FramePadding = ImVec2(10.0f, 5.0f);
     style.CellPadding = ImVec2(8.0f, 4.0f);
@@ -537,13 +626,13 @@ bool module::core::graphics::c_graphics::initialize_imgui(uint32_t width, uint32
     style.ScrollbarSize = 9.0f;
     style.GrabMinSize = 9.0f;
 
-    style.WindowRounding = 12.0f;
-    style.ChildRounding = 10.0f;
-    style.FrameRounding = 8.0f;
-    style.PopupRounding = 10.0f;
+    style.WindowRounding = 8.0f;
+    style.ChildRounding = 6.0f;
+    style.FrameRounding = 6.0f;
+    style.PopupRounding = 8.0f;
     style.ScrollbarRounding = 12.0f;
-    style.GrabRounding = 8.0f;
-    style.TabRounding = 8.0f;
+    style.GrabRounding = 5.0f;
+    style.TabRounding = 6.0f;
 
     style.WindowBorderSize = 1.0f;
     style.ChildBorderSize = 1.0f;
@@ -562,34 +651,34 @@ bool module::core::graphics::c_graphics::initialize_imgui(uint32_t width, uint32
     style.WindowTitleAlign = ImVec2(0.0f, 0.5f);
 
     ImVec4* colors = style.Colors;
-    colors[ImGuiCol_Text] = ImVec4(0.949f, 0.957f, 0.973f, 1.00f);         
-    colors[ImGuiCol_TextDisabled] = ImVec4(0.353f, 0.376f, 0.420f, 1.00f); 
-    colors[ImGuiCol_WindowBg] = ImVec4(0.000f, 0.000f, 0.000f, 1.00f);     
-    colors[ImGuiCol_ChildBg] = ImVec4(0.000f, 0.000f, 0.000f, 1.00f);      
-    colors[ImGuiCol_PopupBg] = ImVec4(0.039f, 0.039f, 0.047f, 1.00f);      
-    colors[ImGuiCol_Border] = ImVec4(0.176f, 0.176f, 0.200f, 1.00f);       
+    colors[ImGuiCol_Text] = ImVec4(0.945f, 0.961f, 0.976f, 1.00f);
+    colors[ImGuiCol_TextDisabled] = ImVec4(0.424f, 0.486f, 0.580f, 1.00f);
+    colors[ImGuiCol_WindowBg] = ImVec4(0.039f, 0.059f, 0.102f, 1.00f);
+    colors[ImGuiCol_ChildBg] = ImVec4(0.039f, 0.059f, 0.102f, 1.00f);
+    colors[ImGuiCol_PopupBg] = ImVec4(0.051f, 0.078f, 0.129f, 1.00f);
+    colors[ImGuiCol_Border] = ImVec4(0.118f, 0.169f, 0.239f, 1.00f);
     colors[ImGuiCol_BorderShadow] = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
-    colors[ImGuiCol_FrameBg] = ImVec4(0.031f, 0.031f, 0.039f, 1.00f);        
-    colors[ImGuiCol_FrameBgHovered] = ImVec4(0.078f, 0.078f, 0.090f, 1.00f); 
-    colors[ImGuiCol_FrameBgActive] = ImVec4(0.106f, 0.106f, 0.122f, 1.00f);  
-    colors[ImGuiCol_TitleBg] = ImVec4(0.000f, 0.000f, 0.000f, 1.00f);
-    colors[ImGuiCol_TitleBgActive] = ImVec4(0.000f, 0.000f, 0.000f, 1.00f);
-    colors[ImGuiCol_TitleBgCollapsed] = ImVec4(0.000f, 0.000f, 0.000f, 1.00f);
-    colors[ImGuiCol_MenuBarBg] = ImVec4(0.000f, 0.000f, 0.000f, 1.00f);
+    colors[ImGuiCol_FrameBg] = ImVec4(0.051f, 0.078f, 0.129f, 1.00f);
+    colors[ImGuiCol_FrameBgHovered] = ImVec4(0.071f, 0.110f, 0.169f, 1.00f);
+    colors[ImGuiCol_FrameBgActive] = ImVec4(0.094f, 0.141f, 0.212f, 1.00f);
+    colors[ImGuiCol_TitleBg] = ImVec4(0.039f, 0.059f, 0.102f, 1.00f);
+    colors[ImGuiCol_TitleBgActive] = ImVec4(0.051f, 0.078f, 0.129f, 1.00f);
+    colors[ImGuiCol_TitleBgCollapsed] = ImVec4(0.039f, 0.059f, 0.102f, 1.00f);
+    colors[ImGuiCol_MenuBarBg] = ImVec4(0.039f, 0.059f, 0.102f, 1.00f);
     colors[ImGuiCol_ScrollbarBg] = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
-    colors[ImGuiCol_ScrollbarGrab] = ImVec4(0.176f, 0.176f, 0.200f, 1.00f);
-    colors[ImGuiCol_ScrollbarGrabHovered] = ImVec4(0.26f, 0.26f, 0.30f, 1.00f);
-    colors[ImGuiCol_ScrollbarGrabActive] = ImVec4(0.35f, 0.35f, 0.40f, 1.00f);
-    colors[ImGuiCol_CheckMark] = ImVec4(0.518f, 0.769f, 0.384f, 1.00f); 
-    colors[ImGuiCol_SliderGrab] = ImVec4(0.518f, 0.769f, 0.384f, 1.00f);
-    colors[ImGuiCol_SliderGrabActive] = ImVec4(0.604f, 0.847f, 0.471f, 1.00f);
-    colors[ImGuiCol_Button] = ImVec4(0.031f, 0.031f, 0.039f, 1.00f);
-    colors[ImGuiCol_ButtonHovered] = ImVec4(0.078f, 0.078f, 0.090f, 1.00f);
-    colors[ImGuiCol_ButtonActive] = ImVec4(0.106f, 0.106f, 0.122f, 1.00f);
-    colors[ImGuiCol_Header] = ImVec4(0.078f, 0.078f, 0.090f, 1.00f);
-    colors[ImGuiCol_HeaderHovered] = ImVec4(0.106f, 0.106f, 0.122f, 1.00f);
-    colors[ImGuiCol_HeaderActive] = ImVec4(0.14f, 0.14f, 0.16f, 1.00f);
-    colors[ImGuiCol_Separator] = ImVec4(0.118f, 0.118f, 0.133f, 1.00f); 
+    colors[ImGuiCol_ScrollbarGrab] = ImVec4(0.137f, 0.196f, 0.278f, 1.00f);
+    colors[ImGuiCol_ScrollbarGrabHovered] = ImVec4(0.188f, 0.263f, 0.369f, 1.00f);
+    colors[ImGuiCol_ScrollbarGrabActive] = ImVec4(0.247f, 0.337f, 0.463f, 1.00f);
+    colors[ImGuiCol_CheckMark] = ImVec4(0.494f, 0.667f, 0.878f, 1.00f);
+    colors[ImGuiCol_SliderGrab] = ImVec4(0.494f, 0.667f, 0.878f, 1.00f);
+    colors[ImGuiCol_SliderGrabActive] = ImVec4(0.627f, 0.769f, 0.941f, 1.00f);
+    colors[ImGuiCol_Button] = ImVec4(0.071f, 0.106f, 0.165f, 1.00f);
+    colors[ImGuiCol_ButtonHovered] = ImVec4(0.098f, 0.149f, 0.220f, 1.00f);
+    colors[ImGuiCol_ButtonActive] = ImVec4(0.122f, 0.180f, 0.259f, 1.00f);
+    colors[ImGuiCol_Header] = ImVec4(0.098f, 0.149f, 0.220f, 1.00f);
+    colors[ImGuiCol_HeaderHovered] = ImVec4(0.122f, 0.180f, 0.259f, 1.00f);
+    colors[ImGuiCol_HeaderActive] = ImVec4(0.149f, 0.220f, 0.314f, 1.00f);
+    colors[ImGuiCol_Separator] = ImVec4(0.118f, 0.169f, 0.239f, 1.00f);
     colors[ImGuiCol_SeparatorHovered] = ImVec4(1.00f, 1.00f, 1.00f, 0.16f);
     colors[ImGuiCol_SeparatorActive] = ImVec4(1.00f, 1.00f, 1.00f, 0.24f);
     colors[ImGuiCol_ResizeGrip] = ImVec4(1.00f, 1.00f, 1.00f, 0.00f);
@@ -619,8 +708,13 @@ bool module::core::graphics::c_graphics::initialize_imgui(uint32_t width, uint32
     style.ScaleAllSizes(dpi_scale);
 
     
-    ui::c_ui::icon_atlas = vo::create_texture(ui::icon_atlas_rgba, static_cast<uint32_t>(ui::icon_atlas_width),
-                                              static_cast<uint32_t>(ui::icon_atlas_height));
+    {
+        std::vector<unsigned char> rgba(sizeof(ui::icon_atlas_alpha) * 4, 255);
+        for (size_t i = 0; i < sizeof(ui::icon_atlas_alpha); ++i)
+            rgba[i * 4 + 3] = ui::icon_atlas_alpha[i];
+        ui::c_ui::icon_atlas = vo::create_texture(rgba.data(), static_cast<uint32_t>(ui::icon_atlas_width),
+                                                  static_cast<uint32_t>(ui::icon_atlas_height));
+    }
 
     ui::c_ui::initialize();
     return true;
