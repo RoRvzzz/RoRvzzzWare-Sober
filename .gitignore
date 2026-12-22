@@ -1,0 +1,5 @@
+build/
+Injector/fd_launch
+*.o
+*.a
+*.so
