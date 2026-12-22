@@ -100,7 +100,7 @@ extern "C" __attribute__((visibility("default"))) void orion_port_main()
         return;
 
     LogFile::Init();
-    LOGF("Module", "Orion (Sober port) started; pid=%d", static_cast<int>(getpid()));
+    LOGF("Module", "RoRvzzzWare v1.0.0 [Sober] started; pid=%d", static_cast<int>(getpid()));
     
     
     ::sober::port::seh_install();
@@ -149,5 +149,5 @@ extern "C" __attribute__((visibility("default"))) void orion_port_main()
     TpHandler::Initialize();
 
     module::core::graphics::graphics->initialize();
-    module::core::graphics::ui::c_ui::queue_toast("Orion", "Welcome to Orion");
+    module::core::graphics::ui::c_ui::queue_toast("RoRvzzzWare", "Welcome to RoRvzzzWare v1.0.0 [Sober]");
 }

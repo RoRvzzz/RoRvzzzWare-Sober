@@ -28,5 +28,5 @@
    Or use `./sober-launch.sh` (or compile `Injector/fd_launch.c` if needed: `gcc -O2 Injector/fd_launch.c -o fd_launch`).
 
 4. **Workspace & Autoexec:**
-   - Scripts/workspace: `~/.var/app/org.vinegarhq.Sober/data/Orion/Workspace`
-   - Autoexec: `~/.var/app/org.vinegarhq.Sober/data/Orion/autoexec`
+   - Scripts/workspace: `~/.var/app/org.vinegarhq.Sober/data/RoRvzzzWare/Workspace`
+   - Autoexec: `~/.var/app/org.vinegarhq.Sober/data/RoRvzzzWare/autoexec`

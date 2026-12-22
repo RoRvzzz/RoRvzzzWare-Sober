@@ -101,7 +101,7 @@ target_include_directories(orion_port PRIVATE
   ${PORT_SRC} ${ORION_RVAS_FWD_DIR} ${SOBER_SRC} ${CMAKE_CURRENT_SOURCE_DIR}/third_party ${LUAU_DIR}
   ${PROTON_TP}/cpr/include ${PROTON_TP}/zstd/include ${PROTON_TP}/nlohmann ${PROTON_TP}
 )
-target_compile_definitions(orion_port PRIVATE ORION_VERSION="sober-port" CURL_STATICLIB_NOT_USED)
+target_compile_definitions(orion_port PRIVATE ORION_VERSION="v1.0.0 [Sober]" CURL_STATICLIB_NOT_USED)
 target_compile_options(orion_port PRIVATE -fvisibility=hidden -w)
 target_link_libraries(orion_port PUBLIC orion_platform luau_vm luau_compiler CURL::libcurl PkgConfig::ZSTD)
 

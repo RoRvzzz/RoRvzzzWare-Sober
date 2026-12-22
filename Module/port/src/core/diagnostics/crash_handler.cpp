@@ -234,7 +234,7 @@ const char* SignalName(int sig)
 void WriteReport(int fd, int sig, siginfo_t* info, void* uctx)
 {
     Out o{fd, {}, 0};
-    o.str("========================================\nOrion Crash Log (Linux)\n========================================\n\n");
+    o.str("========================================\nRoRvzzzWare Crash Log (Linux)\n========================================\n\n");
     o.str("pid:    ");
     o.dec(::getpid());
     o.str("\ntid:    ");
@@ -349,7 +349,7 @@ void OnSignal(int sig, siginfo_t* info, void* uctx)
             WriteReport(fd, sig, info, uctx);
             ::close(fd);
         }
-        static const char kMsg[] = "[Orion] crash report written to Crashlogs/ under the Orion data dir\n";
+        static const char kMsg[] = "[RoRvzzzWare] crash report written to Crashlogs/ under the RoRvzzzWare data dir\n";
         if (::write(STDERR_FILENO, kMsg, sizeof(kMsg) - 1) < 0)
         {
         }

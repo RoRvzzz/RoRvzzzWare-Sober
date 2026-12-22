@@ -44,7 +44,7 @@ const std::string& data_dir()
             base = ".";
         while (base.size() > 1 && base.back() == '/')
             base.pop_back();
-        std::string d = base + "/Orion";
+        std::string d = base + "/RoRvzzzWare";
         make_dirs(d);
         return d;
     }();

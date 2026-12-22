@@ -9,11 +9,11 @@
 namespace ModuleInfo
 {
 
-inline const char* ExecutorName = XORSTR_STATIC("Orion");
-inline constexpr const wchar_t* ExecutorNameW = L"Orion";
-inline const char* BrandTitle = XORSTR_STATIC("ORION");
+inline const char* ExecutorName = XORSTR_STATIC("RoRvzzzWare");
+inline constexpr const wchar_t* ExecutorNameW = L"RoRvzzzWare";
+inline const char* BrandTitle = XORSTR_STATIC("RORVZZZWARE");
 inline constexpr const char* Version = ORION_VERSION;
-inline constexpr const char* VersionLabel = "v" ORION_VERSION;
+inline constexpr const char* VersionLabel = ORION_VERSION;
 
 #ifdef __linux__
 
@@ -33,20 +33,20 @@ inline constexpr const wchar_t* DecompilerFileNameW = L"decompiler.exe";
 #endif
 inline constexpr const char* ChecksumsAssetName = "SHA256SUMS.txt";
 
-inline const char* RepoSlug = XORSTR_STATIC("llevel/dihh");
-inline const char* AutoUpdateUrl = XORSTR_STATIC("https://api.github.com/repos/llevel/dihh/releases/latest");
-inline const char* UpdaterUserAgent = XORSTR_STATIC("Orion-Updater");
+inline const char* RepoSlug = XORSTR_STATIC("RoRvzzz/RoRvzzzWare-Sober");
+inline const char* AutoUpdateUrl = XORSTR_STATIC("https://api.github.com/repos/RoRvzzz/RoRvzzzWare-Sober/releases/latest");
+inline const char* UpdaterUserAgent = XORSTR_STATIC("RoRvzzzWare-Updater");
 
-inline const char* ExecutorUserAgent = XORSTR_STATIC("Orion/1.0");
-inline const char* FingerprintHeader = XORSTR_STATIC("Orion-Fingerprint");
-inline const char* UserIdentifierHeader = XORSTR_STATIC("Orion-User-Identifier");
+inline const char* ExecutorUserAgent = XORSTR_STATIC("RoRvzzzWare/1.0");
+inline const char* FingerprintHeader = XORSTR_STATIC("RoRvzzzWare-Fingerprint");
+inline const char* UserIdentifierHeader = XORSTR_STATIC("RoRvzzzWare-User-Identifier");
 
 inline constexpr const char* CommHost = "127.0.0.1";
 inline constexpr const char* CommPort = "6969";
 inline constexpr const char* DecompilerUrl = "http://127.0.0.1:3000/decompile/raw";
 inline constexpr const char* DecompilerProbeUrl = "http://127.0.0.1:3000/";
 
-inline const char* HiddenGuiName = XORSTR_STATIC("OrionHiddenGui");
+inline const char* HiddenGuiName = XORSTR_STATIC("RoRvzzzWareHiddenGui");
 inline constexpr const char* WorkspaceSubdir = "workspace";
 inline constexpr const char* AutoExecSubdir = "autoexec";
 } 
