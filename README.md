@@ -1,5 +1,7 @@
 # RoRvzzzWare-Sober
 
+![RoRvzzz-Ware UI](preview.png)
+
 > [!IMPORTANT]
 >  **Roblox Android `2.748.0.1527` (x86_64, `libroblox.so` build-id `00ce2627`)** running under **Sober** (`org.vinegarhq.Sober`). **It likely will not be updated past this version.**
 
