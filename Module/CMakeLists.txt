@@ -126,6 +126,13 @@ find_package(Threads REQUIRED)
 target_link_libraries(sober_module PRIVATE -Wl,--whole-archive orion_port -Wl,--no-whole-archive luau_compiler orion_platform ${CMAKE_DL_LIBS} Threads::Threads)
 target_link_options(sober_module PRIVATE -Wl,--export-dynamic-symbol=orion_vk_hooks)
 
+set(TOVEK_FETCH ${CMAKE_CURRENT_SOURCE_DIR}/fetch-tovek.sh)
+execute_process(COMMAND bash ${TOVEK_FETCH} ${CMAKE_BINARY_DIR} RESULT_VARIABLE TOVEK_FETCH_RESULT)
+if(NOT TOVEK_FETCH_RESULT EQUAL 0)
+  message(FATAL_ERROR "Could not fetch the Tovek decompiler")
+endif()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${TOVEK_FETCH})
+
 set_target_properties(sober_module PROPERTIES
   OUTPUT_NAME roblox_module
   PREFIX "lib"

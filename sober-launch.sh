@@ -64,6 +64,13 @@ fi
 
 install -D -m 0755 "${module}" "${destination_module}"
 
+decompiler="$(dirname "${module}")/decompiler-linux"
+if [[ -f "${decompiler}" ]]; then
+    install -m 0755 "${decompiler}" "${destination_dir}/decompiler-linux"
+else
+    printf '[sober-launch] decompiler-linux not found next to the module, decompile() will not work\n' >&2
+fi
+
 printf '[sober-launch] preloading /var/data/sober/libroblox_module.so\n' >&2
 exec flatpak run --die-with-parent \
     --env=LD_PRELOAD=/var/data/sober/libroblox_module.so \

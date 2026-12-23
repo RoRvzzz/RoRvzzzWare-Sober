@@ -18,9 +18,10 @@
    cmake --build build -j$(nproc)
    ```
 
-2. **Install `libroblox_module.so` into Sober's data directory:**
+2. **Install the module and the [Tovek](https://github.com/Kiet1308/Tovek) decompiler (downloaded by the build) into Sober's data directory:**
    ```bash
    install -m0755 build/libroblox_module.so ~/.var/app/org.vinegarhq.Sober/data/sober/libroblox_module.so
+   install -m0755 build/decompiler-linux ~/.var/app/org.vinegarhq.Sober/data/sober/decompiler-linux
    ```
 
 3. **Launch Sober with `LD_PRELOAD`:**

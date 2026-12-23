@@ -163,58 +163,16 @@ static int RetryAfterSeconds(const cpr::Header& header, int fallback)
     return static_cast<int>(value > 30 ? 30 : value);
 }
 
-static std::string OracleBase64Encode(const std::string& in)
-{
-    static constexpr char kTbl[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    std::string out;
-    out.reserve(((in.size() + 2) / 3) * 4);
-    int val = 0, valb = -6;
-    for (unsigned char c : in)
-    {
-        val = (val << 8) + c;
-        valb += 8;
-        while (valb >= 0)
-        {
-            out.push_back(kTbl[(val >> valb) & 0x3F]);
-            valb -= 6;
-        }
-    }
-    if (valb > -6)
-        out.push_back(kTbl[((val << 8) >> (valb + 8)) & 0x3F]);
-    while (out.size() % 4)
-        out.push_back('=');
-    return out;
-}
-
-static std::string SendOracle(const std::string& payload, unsigned encodeKey, int& status)
-{
-    
-    if (encodeKey != 1)
-    {
-        status = 400;
-        return "deserialize: try plain bytecode";
-    }
-    nlohmann::json body;
-    body["script"] = OracleBase64Encode(payload);
-    cpr::Header hdr{
-        {"Content-Type", "application/json"},
-        {"Authorization", "Bearer "},
-    };
-    cpr::Response resp = cpr::Post(cpr::Url{"https://oracle.mshq.dev/v1/decompile?version=2"}, hdr,
-                                   cpr::Body{body.dump()}, cpr::Timeout{30000});
-    status = resp.status_code;
-    if (status == 0)
-        return "-- oracle decompiler unreachable";
-    return resp.text;
-}
-
 static std::string Send(const std::string& payload, const std::string& scriptName, unsigned encodeKey, int& status,
                         const std::unordered_map<std::string, std::string>& extraHeaders)
 {
     status = 0;
     const std::wstring path = DecompilerPath();
     if (path.empty())
-        return SendOracle(payload, encodeKey, status);
+    {
+        status = -1;
+        return std::string(ModuleInfo::DecompilerFileName) + " not found in the module or RoRvzzzWare data directory";
+    }
 
     cpr::Header header{
         {"Content-Type", "application/octet-stream"},
@@ -239,7 +197,7 @@ static std::string Send(const std::string& payload, const std::string& scriptNam
             if (!LaunchServer(error))
             {
                 status = -1;
-                return "-- decompiler.exe failed to start";
+                return std::string(ModuleInfo::DecompilerFileName) + " failed to start";
             }
             if (std::chrono::steady_clock::now() >= deadline)
             {
