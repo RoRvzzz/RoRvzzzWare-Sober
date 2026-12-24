@@ -5,6 +5,10 @@
 > [!IMPORTANT]
 >  **Roblox Android `2.748.0.1527` (x86_64, `libroblox.so` build-id `00ce2627`)** running under **Sober** (`org.vinegarhq.Sober`). **It likely will not be updated past this version.**
 
+
+sUNC may not be 100 might fix idk
+Also auto updater doesnt have sig check
+
 ## Dependencies (Linux x86_64)
 
 - `cmake`, `gcc`/`g++` (C++20), `pkg-config`
